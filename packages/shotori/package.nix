@@ -3,14 +3,14 @@
   pkgs,
 }: let
   pname = "shotori";
-  version = "0.19.1";
+  version = "0.20.0";
 in
   pkgs.stdenvNoCC.mkDerivation {
     inherit pname version;
 
     src = pkgs.fetchurl {
       url = "https://github.com/shotori-screenshot/shotori/releases/download/v${version}/shotori-v${version}-x86_64.tar.gz";
-      hash = "sha256-J2gn3p+suKxK43ELAQNOSXP7dQmGQ40o3dTSQg6iOvQ=";
+      hash = "sha256-CE1Q5nzu/LWxN2YWQcB/4EkOfmvjYAQCtgG40N8ZT2w=";
     };
 
     nativeBuildInputs = with pkgs; [autoPatchelfHook desktop-file-utils];

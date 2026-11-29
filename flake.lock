@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795766921,
-        "narHash": "sha256-TZGrOq72YV13NBHaEoPT3pZbOzj77afgLmHH7HYUDQ8=",
+        "lastModified": 1795902283,
+        "narHash": "sha256-EVjWmsyK3m0O4LhLkiUTgOApSzENrcd3cuS2r/wk2DQ=",
         "owner": "brsvh",
         "repo": "chinese-fonts-overlay",
-        "rev": "831146c12664ed9386d3f3f0e6a5323064fc922a",
+        "rev": "0fb78f64b472c16de331f4ed2f4dda706d39bcb1",
         "type": "github"
       },
       "original": {
@@ -63,16 +63,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795077806,
-        "narHash": "sha256-dapUFACRlFqp4/QysOPgrvCy1jCd6SRm/hIiSxzIwe4=",
-        "ref": "refs/tags/v26.11.4",
-        "rev": "0280a39acacb2df93382b7419ace324eee265c03",
+        "lastModified": 1795809110,
+        "narHash": "sha256-e6V3BXjIxynQwloagAL+HRZttEq9NcLU+M9z0ogBmYs=",
+        "ref": "refs/tags/v26.11.5",
+        "rev": "59ad24fc9a652fce8593cbda104dbaa151f0b9aa",
         "shallow": true,
         "type": "git",
         "url": "https://git.sable.moe/SableClient/sable-next"
       },
       "original": {
-        "ref": "refs/tags/v26.11.4",
+        "ref": "refs/tags/v26.11.5",
         "shallow": true,
         "type": "git",
         "url": "https://git.sable.moe/SableClient/sable-next"
