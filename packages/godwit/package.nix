@@ -3,7 +3,7 @@
   pkgs,
 }: let
   pname = "godwit";
-  version = "1.40.2";
+  version = "1.42.0";
 
   runtimeLibs = with pkgs; [
     at-spi2-core
@@ -31,7 +31,7 @@ in
 
     src = pkgs.fetchurl {
       url = "https://dl.godwit.email/godwit_${version}_amd64.deb";
-      hash = "sha256-z/Pcg5prczPtQinGb9tHVEbcfF2JuEK51gD4L/PNpuI=";
+      hash = "sha256-N15LHi5Nd9S+mUUpbg3lcQQq4jl3T6b/ufi1mZQ9m7A=";
     };
 
     nativeBuildInputs = with pkgs; [
