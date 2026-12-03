@@ -3,11 +3,11 @@
   pkgs,
 }: let
   pname = "oxideterm";
-  version = "2.4.2";
+  version = "2.5.0";
 
   src = pkgs.fetchurl {
     url = "https://github.com/AnalyseDeCircuit/oxideterm/releases/download/v${version}/OxideTerm_${version}_linux_x64.deb";
-    hash = "sha256-MkKincdNf0ua//ox5rReyJ2GbzrklvGdsm1INdJ1bgk=";
+    hash = "sha256-CTRLIMv7WqBvcJcvSrdon+DberraMuyPOVK9/zGLc4c=";
   };
 
   oxideTermPackage = pkgs.stdenv.mkDerivation {
