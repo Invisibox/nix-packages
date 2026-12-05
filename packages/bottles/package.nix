@@ -141,10 +141,10 @@
     sourceDir = "dxvk-3.2";
   };
   vkd3dComponentInfo = {
-    name = "vkd3d-proton-3.1";
-    url = "https://github.com/bottlesdevs/components/releases/download/vkd3d-proton-3.1/vkd3d-proton-3.1.tar.gz";
-    hash = "sha256-r2xWzTxhcjStpeUpuYunENFR65SG9D8hg/YGq9ZfHHs=";
-    sourceDir = "vkd3d-proton-3.1";
+    name = "vkd3d-proton-3.2";
+    url = "https://github.com/bottlesdevs/components/releases/download/vkd3d-proton-3.2/vkd3d-proton-3.2.tar.gz";
+    hash = "sha256-SnE9P8/1MgCovQslMbsyDCwdCRkUgMsvHEtFerjmhj4=";
+    sourceDir = "vkd3d-proton-3.2";
   };
   nvapiComponentInfo = {
     name = "dxvk-nvapi-v0.9.3";
