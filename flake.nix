@@ -9,7 +9,7 @@
   };
   inputs.sable-next = {
     # The moving `latest` tag can lag behind stable releases.
-    url = "git+https://git.sable.moe/SableClient/sable-next?ref=refs/tags/v26.12.2&shallow=1";
+    url = "git+https://git.sable.moe/SableClient/sable-next?ref=refs/tags/v26.12.3&shallow=1";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
