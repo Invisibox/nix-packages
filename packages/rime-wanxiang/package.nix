@@ -3,11 +3,11 @@
   pkgs,
 }: let
   pname = "rime-wanxiang";
-  version = "18.2.2";
+  version = "18.2.3";
   schemaAsset = "rime-wanxiang-flypy-fuzhu.zip";
-  schemaHash = "sha256-pWJF6ov7rxRTFcp79cqYDqMNOuQBMdAQfe6iYC07/EY=";
+  schemaHash = "sha256-KD2fvklqdjRNq6EiaoHxlYGaKb8fnNIMmz0wS7g86w0=";
   gramAsset = "wanxiang-lts-zh-hans.gram";
-  gramHash = "sha256-CfOZJLkaW1tR3RTaewxa+MyRKWQCDwYgCIX9Iu4SXNU=";
+  gramHash = "sha256-ne6fkTXkbdlTz9TSM9Vm2DnyRHc4UD1gRyEbIxPvi/Y=";
   gram = pkgs.fetchurl {
     url = "https://github.com/amzxyz/rime-wanxiang-data/releases/download/LTS/${gramAsset}";
     hash = gramHash;
