@@ -3,11 +3,11 @@
   pkgs,
 }: let
   pname = "oxideterm";
-  version = "2.5.0";
+  version = "2.5.1";
 
   src = pkgs.fetchurl {
     url = "https://github.com/AnalyseDeCircuit/oxideterm/releases/download/v${version}/OxideTerm_${version}_linux_x64.deb";
-    hash = "sha256-CTRLIMv7WqBvcJcvSrdon+DberraMuyPOVK9/zGLc4c=";
+    hash = "sha256-KKne1wufT8m1+++ihfpKwVTylpk+7bmJthkfkTUM6dk=";
   };
 
   oxideTermPackage = pkgs.stdenv.mkDerivation {
@@ -54,7 +54,12 @@
 
       chmod +x "$appDir/oxideterm-native"
       chmod +x "$cli"
-      chmod +x "$appDir/resources/agents/"*
+      # Since 2.5.1 remote agents are distributed as on-demand plugins.
+      for agent in "$appDir/resources/agents/"*; do
+        if [ -f "$agent" ]; then
+          chmod +x "$agent"
+        fi
+      done
 
       ln -s "$cli" "$out/bin/oxideterm"
       ln -s "$appDir/oxideterm-native" "$out/bin/oxideterm-native"
