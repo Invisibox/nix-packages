@@ -135,10 +135,10 @@
     sourceDir = "runtime-0.6.3";
   };
   dxvkComponentInfo = {
-    name = "dxvk-3.2";
-    url = "https://github.com/doitsujin/dxvk/releases/download/v3.2/dxvk-3.2.tar.gz";
-    hash = "sha256-F0Se0hYCN3lxKJ6ymEdQaZglrBusO7+iQmsrug81VpI=";
-    sourceDir = "dxvk-3.2";
+    name = "dxvk-3.2.1";
+    url = "https://github.com/doitsujin/dxvk/releases/download/v3.2.1/dxvk-3.2.1.tar.gz";
+    hash = "sha256-GHmJFzOcGJprMQ9/cqUvuFu//DsslHt5NLXSceUiQFw=";
+    sourceDir = "dxvk-3.2.1";
   };
   vkd3dComponentInfo = {
     name = "vkd3d-proton-3.2";
