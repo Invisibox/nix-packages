@@ -3,7 +3,7 @@
   pkgs,
 }: let
   pname = "fluxdown";
-  version = "0.6.11";
+  version = "0.6.13";
   repo = "https://github.com/zerx-lab/FluxDown";
 in
   pkgs.stdenvNoCC.mkDerivation {
@@ -11,7 +11,7 @@ in
 
     src = pkgs.fetchurl {
       url = "${repo}/releases/download/v${version}/FluxDown-${version}-linux-x64.deb";
-      hash = "sha256-tiOH7/9ErTkK187DGepJYYIlAKPL/0VR4I2q5C07iuM=";
+      hash = "sha256-xkC7lOyu7e2//ALsfzKm3jRTq0pmRRKkzbQ1nlLklhc=";
     };
 
     nativeBuildInputs = with pkgs; [autoPatchelfHook dpkg makeWrapper wrapGAppsHook3];

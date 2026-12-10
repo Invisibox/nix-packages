@@ -3,7 +3,7 @@
   pkgs,
 }: let
   pname = "brave-origin-beta";
-  version = "1.102.65";
+  version = "1.102.66";
 
   deps = with pkgs; [
     alsa-lib
@@ -60,7 +60,7 @@ in
 
     src = pkgs.fetchurl {
       url = "https://github.com/brave/brave-browser/releases/download/v${version}/brave-origin-beta_${version}_amd64.deb";
-      hash = "sha256-ffljjYBe4I+OGVzfHSDTqbwPvW705Gi/h5AW7SvN4H0=";
+      hash = "sha256-zpR1kBYuiehC+hJ52bZR8HGm8c68mZjjShjVos/lr2o=";
     };
 
     dontConfigure = true;
