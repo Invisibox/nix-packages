@@ -9,6 +9,7 @@
 | `sable-next` | `26.11.4` | 复用上游 `sable-desktop` 源码构建，沿用上游桌面入口与 Matrix 链接处理 |
 | `oxideterm` | `2.2.6` | 官方 deb 重新打包，CLI / GUI、WebKit 运行环境 |
 | `godwit` | `1.36.0` | 官方 amd64 deb，GTK3 / WebKitGTK、SQLite 原生库和桌面入口 |
+| `mydouyin` | `0.3.22` | 官方 amd64 deb，GTK3 / WebKitGTK、GStreamer 视频与音频播放、系统托盘和桌面入口 |
 | `shotori` | `0.19.1` | 官方 Linux x86_64 发布包，修正动态链接，安装桌面入口和图标 |
 | `fluxdown` | `0.6.8` | 官方 x86_64 deb 重新打包，保留桌面入口、后台服务与浏览器桥接程序 |
 | `doona-web` | `0.1.0-rc.6` | pnpm 源码构建的静态 Web UI，由 Honk 的原生 API 提供 |
@@ -40,6 +41,7 @@ nix build '.#wechat-jailed' '.#qq-jailed'
 nix build '.#baidupcs-rust'
 nix build '.#sable-next'
 nix build '.#godwit'
+nix build '.#mydouyin'
 nix build '.#shotori'
 nix build '.#fluxdown'
 nix build '.#doona-web' '.#honk-core'
@@ -87,6 +89,8 @@ Paseo 使用官方 deb，不再携带 AppImage 中的 GTK2 兼容库。
 
 `godwit` 使用官方发布的 amd64 deb，保留随包附带的 SQLite 原生库和桌面资源，补齐 GTK3 / WebKitGTK 运行环境；可通过 `nix run '.#godwit'` 启动，也可运行 `godwit --headless` 或 `godwit mcp`。Nix 管理版本更新，上游在只读安装目录中自动禁用自更新。Secret Service 和桌面门户由系统配置提供。
 
+`mydouyin` 使用 [MyDouyin 官方发布](https://github.com/margbug01/MyDouyin/releases/latest)的 amd64 deb，可通过 `nix run '.#mydouyin'` 或桌面入口启动。包含 GTK3、WebKitGTK 4.1、GStreamer 插件和系统托盘依赖；硬件解码还需系统提供对应 GPU 驱动。上游 Linux 桌面支持仍为实验性。Nix 管理版本更新，应用在只读安装目录中自动禁用自更新；离线听书所需的 Piper 与语音模型由用户另行配置。
+
 在支持 `wlr-screencopy` 的 Wayland 会话（如 niri 或 Hyprland）中，运行 `nix run '.#shotori'` 开始截图，或运行 `nix run '.#shotori' -- tray` 启动托盘。保存对话框使用会话提供的 `xdg-desktop-portal`。OCR 模型首次使用时下载，识别在本地运行。
 
 Honk 的透明代理需要 Linux 6.12+ 和 root 权限。包内附带 `honk-core.service`，可通过 `systemd.packages` 引入，由系统配置提供 `/etc/honk/config.dae`、运行目录和资源路径。将配置中的 `experimental.native_api.ui` 设为 `doona-web` 的 Nix store 路径，即可由 Honk 提供该 Web UI。
@@ -122,6 +126,7 @@ nix flake check --print-build-logs
 
 自带更新器的软件包通过 `passthru.updateScript` 导出更新器，可在仓库内执行 `nix run '.#<包名>.updateScript'`。运行环境由 Nix 提供，工作目录自动切到 Git 仓库根目录。`update-all.sh` 自动发现这些更新器，逐个执行并汇总失败。原有 `scripts/update-*.sh` 仍可直接调用，GitHub API 请求支持 `GITHUB_TOKEN`。
 Paseo、OxideTerm、Godwit 和 FluxDown 通过 GitHub Release API 跟踪最新稳定版并更新下载哈希。Godwit 的 deb 来自官方 `dl.godwit.email` 下载站。这些更新器和 Doona、Honk 的更新器都直接调用仓库锁定的 nixpkgs 提供的 `nix-update`。从 1.17.0 起，上游使用 `nix flake prefetch` 将源树复制到 Nix store，兼容 Nix 2.35。Shotori 同时检查最新稳定版的发布附件哈希，同版本重新上传附件时也会刷新；优先使用 GitHub SHA-256，缺失时下载计算。
+MyDouyin 通过 GitHub Release API 跟踪最新桌面稳定版的 amd64 deb，跳过移动端发布、草稿和预发布；同版本附件重新上传时也会刷新哈希。优先使用 GitHub SHA-256，缺失时下载计算，查询或下载失败时保留原包定义。可用 `nix run '.#mydouyin.updateScript'` 单独更新，也会自动参与每日更新。
 Sable Next 通过上游 Forgejo 发布 API 跟踪最新稳定版。定时更新会同步修改 `flake.nix` 的版本标签和 `flake.lock`，通过 CI 检查后一起提交。可用 `nix run '.#sable-next.updateScript'` 单独更新。
 Doona 和 Honk 跟踪 GitHub 上的版本化发布，包含 RC 和 beta。更新同时刷新源码和依赖哈希，包括 Doona 的 pnpm 依赖以及 Honk 主程序与 eBPF 子包各自的 Cargo 依赖。
 Brave Origin 保留按指定 beta deb 筛选发布的脚本；Neiro 跟踪默认分支提交，并在源码、Cargo 哈希和构建测试通过后替换包定义。

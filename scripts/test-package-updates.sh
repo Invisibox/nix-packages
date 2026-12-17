@@ -19,6 +19,12 @@ cp "$repo_root/packages/shotori/package.nix" "$fixture/packages/shotori/"
 cp "$fixture/packages/shotori/package.nix" "$test_root/shotori.original"
 export PACKAGE_UPDATE_TEST_SHOTORI_VERSION
 PACKAGE_UPDATE_TEST_SHOTORI_VERSION=$(sed -n 's/^  version = "\([^"]*\)";$/\1/p' "$test_root/shotori.original")
+mkdir -p "$fixture/packages/mydouyin"
+cp "$repo_root/scripts/update-mydouyin.sh" "$fixture/scripts/"
+cp "$repo_root/packages/mydouyin/package.nix" "$fixture/packages/mydouyin/"
+cp "$fixture/packages/mydouyin/package.nix" "$test_root/mydouyin.original"
+export PACKAGE_UPDATE_TEST_MYDOUYIN_VERSION
+PACKAGE_UPDATE_TEST_MYDOUYIN_VERSION=$(sed -n 's/^  version = "\([^"]*\)";$/\1/p' "$test_root/mydouyin.original")
 mkdir -p "$fixture/packages/rime-wanxiang"
 cp "$repo_root/scripts/update-rime-wanxiang.sh" "$fixture/scripts/"
 cp "$repo_root/packages/rime-wanxiang/package.nix" "$fixture/packages/rime-wanxiang/"
@@ -70,6 +76,31 @@ case "$url" in
         }] + if $mode == "missing_asset" then [] else [{
           name: ("shotori-" + $tag + "-x86_64.tar.gz"),
           browser_download_url: ("https://github.com/shotori-screenshot/shotori/releases/download/" + $tag + "/shotori-" + $tag + "-x86_64.tar.gz"),
+          digest: (if $mode == "missing_digest" or $mode == "prefetch_failure" then null else $digest end)
+        }] end)
+      }
+    '
+    ;;
+  *margbug01/MyDouyin/releases/latest)
+    mode=${PACKAGE_UPDATE_TEST_MODE-}
+    [[ "$mode" != network_failure ]] || exit 22
+    if [[ "$mode" == new_digest ]]; then
+      digest="sha256:$(printf '%064d' 1)"
+    fi
+    jq -n --arg digest "$digest" --arg mode "$mode" --arg version "$PACKAGE_UPDATE_TEST_MYDOUYIN_VERSION" '
+      (if $mode == "invalid_tag" then "mobile-latest"
+       elif $mode == "new_version" then "v99.0.0" else "v" + $version end) as $tag |
+      ($tag | ltrimstr("v")) as $v |
+      {
+        tag_name: $tag, draft: ($mode == "draft"), prerelease: ($mode == "prerelease"),
+        assets: ([{
+          name: ("mydouyin-companion-" + $v + "-linux-amd64.tar.gz"),
+          browser_download_url: "https://example.com/companion.tar.gz",
+          digest: ("sha256:" + ("f" * 64))
+        }] + if $mode == "missing_asset" then [] else [{
+          name: ("mydouyin_" + $v + "_amd64.deb"),
+          browser_download_url: (if $mode == "invalid_url" then "https://example.com/wrong.deb"
+            else "https://github.com/margbug01/MyDouyin/releases/download/" + $tag + "/mydouyin_" + $v + "_amd64.deb" end),
           digest: (if $mode == "missing_digest" or $mode == "prefetch_failure" then null else $digest end)
         }] end)
       }
@@ -185,6 +216,34 @@ grep -q prefetch "$test_root/downloads"
 cmp "$test_root/shotori.updated" "$shotori"
 PACKAGE_UPDATE_TEST_MODE=new_version bash "$fixture/scripts/update-shotori.sh" > "$test_root/update.log"
 grep -q 'version = "99.0.0";' "$shotori"
+
+mydouyin="$fixture/packages/mydouyin/package.nix"
+rm -f "$test_root/downloads"
+bash "$fixture/scripts/update-mydouyin.sh" > "$test_root/update.log"
+grep -q 'hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";' "$mydouyin"
+diff -u <(grep -v '^      hash' "$test_root/mydouyin.original") <(grep -v '^      hash' "$mydouyin")
+[[ ! -e "$test_root/downloads" ]]
+cp "$mydouyin" "$test_root/mydouyin.updated"
+bash "$fixture/scripts/update-mydouyin.sh" > "$test_root/update.log"
+grep -q 'already up to date' "$test_root/update.log"
+cmp "$test_root/mydouyin.updated" "$mydouyin"
+PACKAGE_UPDATE_TEST_MODE=new_digest bash "$fixture/scripts/update-mydouyin.sh" > "$test_root/update.log"
+grep -q 'hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=";' "$mydouyin"
+diff -u <(grep -v '^      hash' "$test_root/mydouyin.updated") <(grep -v '^      hash' "$mydouyin")
+for mode in network_failure missing_asset draft prerelease invalid_tag invalid_url prefetch_failure; do
+  cp "$test_root/mydouyin.original" "$mydouyin"
+  if PACKAGE_UPDATE_TEST_MODE="$mode" bash "$fixture/scripts/update-mydouyin.sh" > "$test_root/update.log" 2>&1; then
+    echo "FAIL: MyDouyin $mode was accepted" >&2
+    exit 1
+  fi
+  cmp "$test_root/mydouyin.original" "$mydouyin"
+done
+rm -f "$test_root/downloads"
+PACKAGE_UPDATE_TEST_MODE=missing_digest bash "$fixture/scripts/update-mydouyin.sh" > "$test_root/update.log"
+grep -q prefetch "$test_root/downloads"
+cmp "$test_root/mydouyin.updated" "$mydouyin"
+PACKAGE_UPDATE_TEST_MODE=new_version bash "$fixture/scripts/update-mydouyin.sh" > "$test_root/update.log"
+grep -q 'version = "99.0.0";' "$mydouyin"
 
 bash "$fixture/scripts/update-bottles.sh" > "$test_root/update.log"
 grep -q 'winebridgeVersion = "1.3.0";' "$bottles"
