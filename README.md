@@ -106,7 +106,7 @@ Honk 的透明代理需要 Linux 6.12+ 和 root 权限。包内附带 `honk-core
 - 安装后的命令 `wechat-jailed`、`qq-jailed`，以及兼容命令 `wechat`、`qq` 和桌面入口均经过沙箱。
 
 网络、音频和剪贴板属于主动授予的权限；这两个客户端仍可上传 Documents 中的内容。旧 Flatpak 的安装和用户数据不会自动删除或迁移。
-微信和 QQ 随 `nix flake update nixpkgs` 更新。
+微信和 QQ 随 `nix flake update nixpkgs` 更新。微信使用腾讯官方带对象版本号的下载地址，版本和 SHA-256 继续跟随 nixpkgs，避免归档站返回旧版安装包。
 
 ## 更新版本
 
