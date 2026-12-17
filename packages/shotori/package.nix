@@ -10,7 +10,7 @@ in
 
     src = pkgs.fetchurl {
       url = "https://github.com/shotori-screenshot/shotori/releases/download/v${version}/shotori-v${version}-x86_64.tar.gz";
-      hash = "sha256-CsL2Gx/ZMSsUPH7xEXU282ZnakhHsfrGWRz8s3ISGIo=";
+      hash = "sha256-D8Zm9D72b8UOye44OoINfrN6UdWKP9k1gTd6fQUVwcs=";
     };
 
     nativeBuildInputs = with pkgs; [autoPatchelfHook desktop-file-utils];

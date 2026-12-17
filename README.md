@@ -121,7 +121,7 @@ nix flake check --print-build-logs
 ```
 
 自带更新器的软件包通过 `passthru.updateScript` 导出更新器，可在仓库内执行 `nix run '.#<包名>.updateScript'`。运行环境由 Nix 提供，工作目录自动切到 Git 仓库根目录。`update-all.sh` 自动发现这些更新器，逐个执行并汇总失败。原有 `scripts/update-*.sh` 仍可直接调用，GitHub API 请求支持 `GITHUB_TOKEN`。
-Paseo、OxideTerm、Godwit、Shotori 和 FluxDown 通过 GitHub Release API 跟踪最新稳定版并更新下载哈希。Godwit 的 deb 来自官方 `dl.godwit.email` 下载站。这些更新器和 Doona、Honk 的更新器都直接调用仓库锁定的 nixpkgs 提供的 `nix-update`。从 1.17.0 起，上游使用 `nix flake prefetch` 将源树复制到 Nix store，兼容 Nix 2.35。
+Paseo、OxideTerm、Godwit 和 FluxDown 通过 GitHub Release API 跟踪最新稳定版并更新下载哈希。Godwit 的 deb 来自官方 `dl.godwit.email` 下载站。这些更新器和 Doona、Honk 的更新器都直接调用仓库锁定的 nixpkgs 提供的 `nix-update`。从 1.17.0 起，上游使用 `nix flake prefetch` 将源树复制到 Nix store，兼容 Nix 2.35。Shotori 同时检查最新稳定版的发布附件哈希，同版本重新上传附件时也会刷新；优先使用 GitHub SHA-256，缺失时下载计算。
 Sable Next 通过上游 Forgejo 发布 API 跟踪最新稳定版。定时更新会同步修改 `flake.nix` 的版本标签和 `flake.lock`，通过 CI 检查后一起提交。可用 `nix run '.#sable-next.updateScript'` 单独更新。
 Doona 和 Honk 跟踪 GitHub 上的版本化发布，包含 RC 和 beta。更新同时刷新源码和依赖哈希，包括 Doona 的 pnpm 依赖以及 Honk 主程序与 eBPF 子包各自的 Cargo 依赖。
 Brave Origin 保留按指定 beta deb 筛选发布的脚本；Neiro 跟踪默认分支提交，并在源码、Cargo 哈希和构建测试通过后替换包定义。

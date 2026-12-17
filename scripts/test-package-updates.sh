@@ -13,6 +13,12 @@ cp "$repo_root/packages/pilinara/package.nix" "$fixture/packages/pilinara/"
 cp "$repo_root/packages/bottles/package.nix" "$fixture/packages/bottles/"
 cp "$fixture/packages/pilinara/package.nix" "$test_root/pilinara.original"
 cp "$fixture/packages/bottles/package.nix" "$test_root/bottles.original"
+mkdir -p "$fixture/packages/shotori"
+cp "$repo_root/scripts/update-shotori.sh" "$fixture/scripts/"
+cp "$repo_root/packages/shotori/package.nix" "$fixture/packages/shotori/"
+cp "$fixture/packages/shotori/package.nix" "$test_root/shotori.original"
+export PACKAGE_UPDATE_TEST_SHOTORI_VERSION
+PACKAGE_UPDATE_TEST_SHOTORI_VERSION=$(sed -n 's/^  version = "\([^"]*\)";$/\1/p' "$test_root/shotori.original")
 mkdir -p "$fixture/packages/rime-wanxiang"
 cp "$repo_root/scripts/update-rime-wanxiang.sh" "$fixture/scripts/"
 cp "$repo_root/packages/rime-wanxiang/package.nix" "$fixture/packages/rime-wanxiang/"
@@ -42,6 +48,29 @@ case "$url" in
           name: "PiliNara_linux_2.2.0+9999_amd64.tar.gz",
           browser_download_url: "https://github.com/Starfallan/PiliNara/releases/download/2.7.0/PiliNara_linux_2.2.0%2B9999_amd64.tar.gz",
           digest: (if $mode == "missing_digest" then null else $digest end)
+        }] end)
+      }
+    '
+    ;;
+  *shotori-screenshot/shotori/releases/latest)
+    mode=${PACKAGE_UPDATE_TEST_MODE-}
+    [[ "$mode" != network_failure ]] || exit 22
+    if [[ "$mode" == new_digest ]]; then
+      digest="sha256:$(printf '%064d' 1)"
+    fi
+    jq -n --arg digest "$digest" --arg mode "$mode" --arg version "$PACKAGE_UPDATE_TEST_SHOTORI_VERSION" '
+      (if $mode == "invalid_tag" then "latest"
+       elif $mode == "new_version" then "v99.0.0" else "v" + $version end) as $tag |
+      {
+        tag_name: $tag, draft: ($mode == "draft"), prerelease: ($mode == "prerelease"),
+        assets: ([{
+          name: ("shotori-" + $tag + "-aarch64.tar.gz"),
+          browser_download_url: ("https://github.com/shotori-screenshot/shotori/releases/download/" + $tag + "/shotori-" + $tag + "-aarch64.tar.gz"),
+          digest: ("sha256:" + ("f" * 64))
+        }] + if $mode == "missing_asset" then [] else [{
+          name: ("shotori-" + $tag + "-x86_64.tar.gz"),
+          browser_download_url: ("https://github.com/shotori-screenshot/shotori/releases/download/" + $tag + "/shotori-" + $tag + "-x86_64.tar.gz"),
+          digest: (if $mode == "missing_digest" or $mode == "prefetch_failure" then null else $digest end)
         }] end)
       }
     '
@@ -94,6 +123,7 @@ cat > "$test_root/bin/nix" <<'MOCK'
 set -euo pipefail
 if [[ "$1 $2" == 'store prefetch-file' ]]; then
   printf 'prefetch\n' >> "$PACKAGE_UPDATE_TEST_ROOT/downloads"
+  [[ ${PACKAGE_UPDATE_TEST_MODE-} != prefetch_failure ]] || exit 22
   printf '{"hash":"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}\n'
 elif [[ "$*" == 'flake update sable-next --flake path:'* ]]; then
   staged=${5#path:}
@@ -127,6 +157,34 @@ for mode in network_failure missing_asset draft; do
 done
 PACKAGE_UPDATE_TEST_MODE=missing_digest bash "$fixture/scripts/update-pilinara.sh" > "$test_root/update.log"
 grep -q prefetch "$test_root/downloads"
+
+shotori="$fixture/packages/shotori/package.nix"
+rm -f "$test_root/downloads"
+bash "$fixture/scripts/update-shotori.sh" > "$test_root/update.log"
+grep -q 'hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";' "$shotori"
+diff -u <(grep -v '^      hash' "$test_root/shotori.original") <(grep -v '^      hash' "$shotori")
+[[ ! -e "$test_root/downloads" ]]
+cp "$shotori" "$test_root/shotori.updated"
+bash "$fixture/scripts/update-shotori.sh" > "$test_root/update.log"
+grep -q 'already up to date' "$test_root/update.log"
+cmp "$test_root/shotori.updated" "$shotori"
+PACKAGE_UPDATE_TEST_MODE=new_digest bash "$fixture/scripts/update-shotori.sh" > "$test_root/update.log"
+grep -q 'hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=";' "$shotori"
+diff -u <(grep -v '^      hash' "$test_root/shotori.updated") <(grep -v '^      hash' "$shotori")
+for mode in network_failure missing_asset draft prerelease invalid_tag prefetch_failure; do
+  cp "$test_root/shotori.original" "$shotori"
+  if PACKAGE_UPDATE_TEST_MODE="$mode" bash "$fixture/scripts/update-shotori.sh" > "$test_root/update.log" 2>&1; then
+    echo "FAIL: Shotori $mode was accepted" >&2
+    exit 1
+  fi
+  cmp "$test_root/shotori.original" "$shotori"
+done
+rm -f "$test_root/downloads"
+PACKAGE_UPDATE_TEST_MODE=missing_digest bash "$fixture/scripts/update-shotori.sh" > "$test_root/update.log"
+grep -q prefetch "$test_root/downloads"
+cmp "$test_root/shotori.updated" "$shotori"
+PACKAGE_UPDATE_TEST_MODE=new_version bash "$fixture/scripts/update-shotori.sh" > "$test_root/update.log"
+grep -q 'version = "99.0.0";' "$shotori"
 
 bash "$fixture/scripts/update-bottles.sh" > "$test_root/update.log"
 grep -q 'winebridgeVersion = "1.3.0";' "$bottles"
