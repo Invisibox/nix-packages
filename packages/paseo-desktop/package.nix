@@ -3,7 +3,7 @@
   pkgs,
 }: let
   pname = "paseo-desktop";
-  version = "0.21.6";
+  version = "0.22.0";
 
   deps = with pkgs; [
     alsa-lib
@@ -99,7 +99,7 @@
 
   src = pkgs.fetchurl {
     url = "https://github.com/getpaseo/paseo/releases/download/v${version}/Paseo-${version}-amd64.deb";
-    hash = "sha256-n93Iev/8eRzMaB0RJeoZVred4xtHy8F8WHSjVXo2xKU=";
+    hash = "sha256-iZO4i5LRShUKXe9af6U36/ALBGn505Y0Z4AkzGtDijs=";
   };
 
   package = pkgs.stdenv.mkDerivation {
