@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | `brave-origin-beta` | `1.99.48` | 官方 deb 重新打包，ELF 修正、启动包装、桌面入口 |
 | `paseo-desktop` | `0.13.1` | 官方 deb 重新打包、动态链接修正、XDG 协议处理 |
+| `workbuddy` | `5.11.8.45417984` | 腾讯官方 x86_64 deb，Electron、内置 Node / Python、桌面入口和协议处理 |
 | `sable-next` | `26.11.4` | 复用上游 `sable-desktop` 源码构建，沿用上游桌面入口与 Matrix 链接处理 |
 | `oxideterm` | `2.2.6` | 官方 deb 重新打包，CLI / GUI、WebKit 运行环境 |
 | `godwit` | `1.36.0` | 官方 amd64 deb，GTK3 / WebKitGTK、SQLite 原生库和桌面入口 |
@@ -83,6 +84,8 @@ inputs.nix-packages.url = "path:/home/zh/Documents/nix-packages";
 也导出 `overlays.default`，供需要使用自己的 nixpkgs 或覆盖依赖的配置使用。overlay 导出相同的包名，其中 `bottles` 为包含组件的定制版本；消费端需允许微信和 QQ 的 unfree 许可，使用不同依赖时需要重新构建。
 Paseo 使用官方 deb，不再携带 AppImage 中的 GTK2 兼容库。
 
+`workbuddy` 根据 [workbuddy-linux 项目](https://github.com/ziyue67/workbuddy-linux)提供的接口信息，从腾讯官方 CDN 获取 x86_64 deb，修正 Electron、内置 Node / Python 和原生模块的动态链接，保留桌面图标与 `workbuddy://` 协议处理。可通过 `nix run '.#workbuddy'` 或桌面入口启动，Wayland 下支持 `NIXOS_OZONE_WL=1`。WorkBuddy 为腾讯专有软件，消费端需允许 unfree 许可。
+
 `sable-next` 使用 [Sable 官方桌面 flake](https://docs.sable.moe/installation/#nix)，可用 `nix run '.#sable-next'` 启动，安装后的命令为 `sable`。
 
 运行 `baidupcs-rust` 后，在 `http://127.0.0.1:18888` 打开 Web 界面；配置、登录数据和默认下载目录保存在 `$XDG_DATA_HOME/baidupcs-rust`（默认 `~/.local/share/baidupcs-rust`）。它不使用 jail.nix 沙箱。
@@ -127,6 +130,8 @@ nix flake check --print-build-logs
 自带更新器的软件包通过 `passthru.updateScript` 导出更新器，可在仓库内执行 `nix run '.#<包名>.updateScript'`。运行环境由 Nix 提供，工作目录自动切到 Git 仓库根目录。`update-all.sh` 自动发现这些更新器，逐个执行并汇总失败。原有 `scripts/update-*.sh` 仍可直接调用，GitHub API 请求支持 `GITHUB_TOKEN`。
 Paseo、OxideTerm、Godwit 和 FluxDown 通过 GitHub Release API 跟踪最新稳定版并更新下载哈希。Godwit 的 deb 来自官方 `dl.godwit.email` 下载站。这些更新器和 Doona、Honk 的更新器都直接调用仓库锁定的 nixpkgs 提供的 `nix-update`。从 1.17.0 起，上游使用 `nix flake prefetch` 将源树复制到 Nix store，兼容 Nix 2.35。Shotori 同时检查最新稳定版的发布附件哈希，同版本重新上传附件时也会刷新；优先使用 GitHub SHA-256，缺失时下载计算。
 MyDouyin 通过 GitHub Release API 跟踪最新桌面稳定版的 amd64 deb，跳过移动端发布、草稿和预发布；同版本附件重新上传时也会刷新哈希。优先使用 GitHub SHA-256，缺失时下载计算，查询或下载失败时保留原包定义。可用 `nix run '.#mydouyin.updateScript'` 单独更新，也会自动参与每日更新。
+
+WorkBuddy 通过腾讯 `workbuddy-linux-x64-deb` 更新接口跟踪版本与下载地址，每次从 CDN 下载实测 SHA-256，同版本重传也会刷新哈希。查询、元数据校验或下载失败时保留原包定义。可用 `nix run '.#workbuddy.updateScript'` 单独更新，也会自动参与每日更新。
 Sable Next 通过上游 Forgejo 发布 API 跟踪最新稳定版。定时更新会同步修改 `flake.nix` 的版本标签和 `flake.lock`，通过 CI 检查后一起提交。可用 `nix run '.#sable-next.updateScript'` 单独更新。
 Doona 和 Honk 跟踪 GitHub 上的版本化发布，包含 RC 和 beta。更新同时刷新源码和依赖哈希，包括 Doona 的 pnpm 依赖以及 Honk 主程序与 eBPF 子包各自的 Cargo 依赖。
 Brave Origin 保留按指定 beta deb 筛选发布的脚本；Neiro 跟踪默认分支提交，并在源码、Cargo 哈希和构建测试通过后替换包定义。

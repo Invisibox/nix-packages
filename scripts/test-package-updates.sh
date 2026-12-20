@@ -25,6 +25,12 @@ cp "$repo_root/packages/mydouyin/package.nix" "$fixture/packages/mydouyin/"
 cp "$fixture/packages/mydouyin/package.nix" "$test_root/mydouyin.original"
 export PACKAGE_UPDATE_TEST_MYDOUYIN_VERSION
 PACKAGE_UPDATE_TEST_MYDOUYIN_VERSION=$(sed -n 's/^  version = "\([^"]*\)";$/\1/p' "$test_root/mydouyin.original")
+mkdir -p "$fixture/packages/workbuddy"
+cp "$repo_root/scripts/update-workbuddy.sh" "$fixture/scripts/"
+cp "$repo_root/packages/workbuddy/package.nix" "$fixture/packages/workbuddy/"
+cp "$fixture/packages/workbuddy/package.nix" "$test_root/workbuddy.original"
+export PACKAGE_UPDATE_TEST_WORKBUDDY_VERSION
+PACKAGE_UPDATE_TEST_WORKBUDDY_VERSION=$(sed -n 's/^  version = "\([^"]*\)";$/\1/p' "$test_root/workbuddy.original")
 mkdir -p "$fixture/packages/rime-wanxiang"
 cp "$repo_root/scripts/update-rime-wanxiang.sh" "$fixture/scripts/"
 cp "$repo_root/packages/rime-wanxiang/package.nix" "$fixture/packages/rime-wanxiang/"
@@ -38,6 +44,22 @@ set -euo pipefail
 url=${!#}
 digest="sha256:$(printf '%064d' 0)"
 case "$url" in
+  'https://copilot.tencent.com/v2/update?platform=workbuddy-linux-x64-deb')
+    mode=${PACKAGE_UPDATE_TEST_MODE-}
+    [[ "$mode" != network_failure ]] || exit 22
+    jq -n --arg mode "$mode" --arg version "$PACKAGE_UPDATE_TEST_WORKBUDDY_VERSION" '
+      (if $mode == "invalid_version" then "latest"
+       elif $mode == "new_version" then "99.0.0" else $version end) as $v |
+      {
+        version: $v, sha256hash: ("f" * 64),
+        url: (if $mode == "missing_url" then null
+          elif $mode == "invalid_url" then "https://example.com/wrong.deb"
+          elif $mode == "wrong_arch" then "https://download.codebuddy.cn/workbuddy/saas/linux-arm64-deb/WorkBuddy-linux-arm64-deb-" + $v + "-12345678.deb"
+          elif $mode == "unsafe_url" then "https://download.codebuddy.cn/workbuddy/saas/linux-x64-deb/WorkBuddy-linux-x64-deb-" + $v + "-/wrong&-12345678.deb"
+          else "https://download.codebuddy.cn/workbuddy/saas/linux-x64-deb/WorkBuddy-linux-x64-deb-" + $v + "-12345678.deb" end)
+      }
+    '
+    ;;
   https://git.sable.moe/api/v1/repos/SableClient/sable-next/releases/latest)
     mode=${PACKAGE_UPDATE_TEST_MODE-}
     jq -n --arg mode "$mode" '{
@@ -155,7 +177,13 @@ set -euo pipefail
 if [[ "$1 $2" == 'store prefetch-file' ]]; then
   printf 'prefetch\n' >> "$PACKAGE_UPDATE_TEST_ROOT/downloads"
   [[ ${PACKAGE_UPDATE_TEST_MODE-} != prefetch_failure ]] || exit 22
-  printf '{"hash":"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}\n'
+  if [[ ${!#} == */workbuddy/* && ${PACKAGE_UPDATE_TEST_MODE-} == new_digest ]]; then
+    printf '{"hash":"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE="}\n'
+  elif [[ ${PACKAGE_UPDATE_TEST_MODE-} == invalid_hash ]]; then
+    printf '{"hash":"invalid"}\n'
+  else
+    printf '{"hash":"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}\n'
+  fi
 elif [[ "$*" == 'flake update sable-next --flake path:'* ]]; then
   staged=${5#path:}
   grep -q 'refs/tags/v99\.0\.0&shallow=1' "$staged/flake.nix"
@@ -244,6 +272,31 @@ grep -q prefetch "$test_root/downloads"
 cmp "$test_root/mydouyin.updated" "$mydouyin"
 PACKAGE_UPDATE_TEST_MODE=new_version bash "$fixture/scripts/update-mydouyin.sh" > "$test_root/update.log"
 grep -q 'version = "99.0.0";' "$mydouyin"
+
+workbuddy="$fixture/packages/workbuddy/package.nix"
+rm -f "$test_root/downloads"
+bash "$fixture/scripts/update-workbuddy.sh" > "$test_root/update.log"
+grep -q 'hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";' "$workbuddy"
+grep -q '12345678.deb";' "$workbuddy"
+grep -q prefetch "$test_root/downloads"
+cp "$workbuddy" "$test_root/workbuddy.updated"
+bash "$fixture/scripts/update-workbuddy.sh" > "$test_root/update.log"
+grep -q 'already up to date' "$test_root/update.log"
+cmp "$test_root/workbuddy.updated" "$workbuddy"
+PACKAGE_UPDATE_TEST_MODE=new_digest bash "$fixture/scripts/update-workbuddy.sh" > "$test_root/update.log"
+grep -q 'hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=";' "$workbuddy"
+diff -u <(grep -v '^      hash' "$test_root/workbuddy.updated") <(grep -v '^      hash' "$workbuddy")
+for mode in network_failure missing_url invalid_url wrong_arch unsafe_url invalid_version prefetch_failure invalid_hash; do
+  cp "$test_root/workbuddy.original" "$workbuddy"
+  if PACKAGE_UPDATE_TEST_MODE="$mode" bash "$fixture/scripts/update-workbuddy.sh" > "$test_root/update.log" 2>&1; then
+    echo "FAIL: WorkBuddy $mode was accepted" >&2
+    exit 1
+  fi
+  cmp "$test_root/workbuddy.original" "$workbuddy"
+done
+PACKAGE_UPDATE_TEST_MODE=new_version bash "$fixture/scripts/update-workbuddy.sh" > "$test_root/update.log"
+grep -q 'version = "99.0.0";' "$workbuddy"
+grep -q 'WorkBuddy-linux-x64-deb-99.0.0-12345678.deb' "$workbuddy"
 
 bash "$fixture/scripts/update-bottles.sh" > "$test_root/update.log"
 grep -q 'winebridgeVersion = "1.3.0";' "$bottles"
