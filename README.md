@@ -9,7 +9,7 @@
 | `workbuddy` | `5.11.8.45417984` | 腾讯官方 x86_64 deb，Electron、内置 Node / Python、桌面入口和协议处理 |
 | `sable-next` | `26.11.4` | 复用上游 `sable-desktop` 源码构建，沿用上游桌面入口与 Matrix 链接处理 |
 | `oxideterm` | `2.2.6` | 官方 deb 重新打包，CLI / GUI、WebKit 运行环境 |
-| `godwit` | `1.36.0` | 官方 amd64 deb，GTK3 / WebKitGTK、SQLite 原生库和桌面入口 |
+| `godwit` | `1.36.0` | 官方 amd64 deb，GTK4 / WebKitGTK 6.0、SQLite 原生库和桌面入口 |
 | `mydouyin` | `0.3.22` | 官方 amd64 deb，GTK3 / WebKitGTK、GStreamer 视频与音频播放、系统托盘和桌面入口 |
 | `shotori` | `0.19.1` | 官方 Linux x86_64 发布包，修正动态链接，安装桌面入口和图标 |
 | `fluxdown` | `0.6.8` | 官方 x86_64 deb 重新打包，保留桌面入口、后台服务与浏览器桥接程序 |
@@ -90,7 +90,7 @@ Paseo 使用官方 deb，不再携带 AppImage 中的 GTK2 兼容库。
 
 运行 `baidupcs-rust` 后，在 `http://127.0.0.1:18888` 打开 Web 界面；配置、登录数据和默认下载目录保存在 `$XDG_DATA_HOME/baidupcs-rust`（默认 `~/.local/share/baidupcs-rust`）。它不使用 jail.nix 沙箱。
 
-`godwit` 使用官方发布的 amd64 deb，保留随包附带的 SQLite 原生库和桌面资源，补齐 GTK3 / WebKitGTK 运行环境；可通过 `nix run '.#godwit'` 启动，也可运行 `godwit --headless` 或 `godwit mcp`。Nix 管理版本更新，上游在只读安装目录中自动禁用自更新。Secret Service 和桌面门户由系统配置提供。
+`godwit` 使用官方发布的 amd64 deb，保留随包附带的 SQLite 原生库和桌面资源，补齐 GTK4 / WebKitGTK 6.0 运行环境；可通过 `nix run '.#godwit'` 启动，也可运行 `godwit --headless` 或 `godwit mcp`。Nix 管理版本更新，上游在只读安装目录中自动禁用自更新。Secret Service 和桌面门户由系统配置提供。
 
 `mydouyin` 使用 [MyDouyin 官方发布](https://github.com/margbug01/MyDouyin/releases/latest)的 amd64 deb，可通过 `nix run '.#mydouyin'` 或桌面入口启动。包含 GTK3、WebKitGTK 4.1、GStreamer 插件和系统托盘依赖；硬件解码还需系统提供对应 GPU 驱动。上游 Linux 桌面支持仍为实验性。Nix 管理版本更新，应用在只读安装目录中自动禁用自更新；离线听书所需的 Piper 与语音模型由用户另行配置。
 

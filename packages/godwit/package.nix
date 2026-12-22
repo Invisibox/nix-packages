@@ -11,11 +11,9 @@
     fontconfig
     gdk-pixbuf
     glib
-    gtk-layer-shell
-    gtk3
+    gtk4
+    gtk4-layer-shell
     harfbuzz
-    libayatana-appindicator
-    libdbusmenu-gtk3
     libepoxy
     libGL
     libsecret
@@ -23,7 +21,7 @@
     libx11
     pango
     wayland
-    webkitgtk_4_1
+    webkitgtk_6_0
   ];
 in
   pkgs.stdenvNoCC.mkDerivation {
@@ -39,7 +37,7 @@ in
       dpkg
       desktop-file-utils
       makeWrapper
-      wrapGAppsHook3
+      wrapGAppsHook4
     ];
     buildInputs =
       runtimeLibs
