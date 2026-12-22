@@ -3,19 +3,32 @@
   pkgs,
 }: let
   pname = "shotori";
-  version = "0.20.1";
+  version = "0.21.2";
 in
   pkgs.stdenvNoCC.mkDerivation {
     inherit pname version;
 
     src = pkgs.fetchurl {
       url = "https://github.com/shotori-screenshot/shotori/releases/download/v${version}/shotori-v${version}-x86_64.tar.gz";
-      hash = "sha256-D8Zm9D72b8UOye44OoINfrN6UdWKP9k1gTd6fQUVwcs=";
+      hash = "sha256-GDPXR8DWJaxGP/Eixsh0yF9FoPmRgLSSbLHyVD7RCtU=";
     };
 
-    nativeBuildInputs = with pkgs; [autoPatchelfHook desktop-file-utils];
-    buildInputs = with pkgs; [stdenv.cc.cc.lib libxcb libxkbcommon];
-    # GPUI loads graphics and Wayland libraries at runtime.
+    nativeBuildInputs = with pkgs; [autoPatchelfHook desktop-file-utils wrapGAppsHook4];
+    buildInputs = with pkgs; [
+      adwaita-icon-theme
+      cairo
+      fontconfig
+      glib
+      graphene
+      gtk4
+      gtk4-layer-shell
+      harfbuzz
+      libxcb
+      libxkbcommon
+      pango
+      stdenv.cc.cc.lib
+    ];
+    # Graphics and Wayland libraries may be loaded at runtime.
     runtimeDependencies = with pkgs; [dbus.lib libglvnd vulkan-loader wayland];
 
     # The release tarball has no enclosing directory.
