@@ -7,7 +7,7 @@
   schemaAsset = "rime-wanxiang-flypy-fuzhu.zip";
   schemaHash = "sha256-K268UOseWjW4H/hhwNryoeWVEWHa7QUVoWDzomKEQgY=";
   gramAsset = "wanxiang-lts-zh-hans.gram";
-  gramHash = "sha256-j68GaYigD90x4NgPIx4LjbjqePNBKzIUxwD9PrtTrw4=";
+  gramHash = "sha256-9SQpnjQneIPzYGjsLNA2uskdFmVsOfZieckUCKoKdCs=";
   gram = pkgs.fetchurl {
     url = "https://github.com/amzxyz/rime-wanxiang-data/releases/download/LTS/${gramAsset}";
     hash = gramHash;
