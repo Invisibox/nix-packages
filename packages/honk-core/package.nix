@@ -31,22 +31,27 @@
   };
   rustcWithLibSrc = rustPrebuilt.rustc.override {inherit sysroot;};
   bpfLinker = bpf-linker.override {llvmPackagesForLinker = llvmPackages_23;};
+  # The bundle receipt hashes this script, so both builds must use the same patch.
+  ebpfPatch = ./ebpf-nix-toolchain.patch;
 in
   rustPlatform.buildRustPackage (finalAttrs: {
     pname = "honk-core";
-    version = "0.1.0-beta.7";
+    version = "0.1.0-beta.8";
 
     src = fetchFromGitHub {
       owner = "daeuniverse";
       repo = "honk";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-SDrsnFTFgwAVh1s7NpBQ0cLngQBdb0mZg2eNpMTf0oA=";
+      hash = "sha256-JEaJnjV4dro6gBapDr7Nq71KUaIDQ3zDpdTO5LvB6t4=";
     };
+
+    patches = [ebpfPatch ./gro-receiver-default.patch];
 
     # The eBPF crate has its own Cargo.lock and builds outside the workspace.
     honk-ebpf = stdenv.mkDerivation (ebpfAttrs: {
       pname = "honk-ebpf";
       inherit (finalAttrs) version src;
+      patches = [ebpfPatch];
 
       __structuredAttrs = true;
       strictDeps = true;
@@ -57,10 +62,10 @@ in
       cargoRoot = "crates/honk-ebpf";
       cargoDeps = rustPlatform.fetchCargoVendor {
         inherit (ebpfAttrs) pname version src cargoRoot;
-        hash = "sha256-IQl1dBhyjAJ5a+ehuid4uJxoxKgrsQx3TtZ9wSYhr7o=";
+        hash = "sha256-1LXe/083TMQlmdyS8gIKzrCdbHEolvGOdI6EWSOwVhY=";
       };
 
-      nativeBuildInputs = [rustPlatform.cargoSetupHook bpfLinker rustcWithLibSrc rustPrebuilt.cargo];
+      nativeBuildInputs = [rustPlatform.cargoSetupHook bpfLinker llvmPackages_23.llvm rustcWithLibSrc rustPrebuilt.cargo];
       env.RUSTC_BOOTSTRAP = "1";
 
       postPatch = ''
@@ -69,28 +74,19 @@ in
 
       buildPhase = ''
         runHook preBuild
-        pushd crates/honk-ebpf
-        cargo build --offline --release -Zbuild-std=core --target bpfel-unknown-none
-        popd
+        # Builds, stamps and verifies all objects required by the legacy-tc feature.
+        sh ci/ebpf-objects.sh build legacy-tc
         runHook postBuild
-      '';
-
-      doCheck = true;
-      checkPhase = ''
-        runHook preCheck
-        # Aya requires a BTF section when loading the object.
-        readelf -SW crates/honk-ebpf/target/bpfel-unknown-none/release/honk-ebpf | grep -E '[[:space:]]\.BTF[[:space:]]'
-        runHook postCheck
       '';
 
       installPhase = ''
         runHook preInstall
-        install -Dm444 crates/honk-ebpf/target/bpfel-unknown-none/release/honk-ebpf "$out/honk-ebpf"
+        install -Dm444 -t "$out" crates/honk-ebpf/target/bpfel-unknown-none/release/prebuilt/*
         runHook postInstall
       '';
     });
 
-    cargoHash = "sha256-DzVEg+CUkbfq0i5oidq5VNc1InPC6Gf/Vqee2TJ2Um8=";
+    cargoHash = "sha256-LFdWmwWBvBlq3RrqCp/R4qTNNVhezofB0cGT3cudzwA=";
 
     __structuredAttrs = true;
     strictDeps = true;
@@ -109,16 +105,7 @@ in
     dontUseNinjaInstall = true;
     env.CMAKE_GENERATOR = "Ninja";
     env.GITHUB_REF = "refs/tags/v${finalAttrs.version}";
-
-    preBuild = ''
-      # The embedding build script checks the object's stamp and freshness.
-      objDir=crates/honk-ebpf/target/bpfel-unknown-none/release
-      mkdir -p "$objDir"
-      cp ${finalAttrs.honk-ebpf}/honk-ebpf "$objDir/honk-ebpf"
-      channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' crates/honk-ebpf/rust-toolchain.toml)
-      printf %s "$channel" > "$objDir/honk-ebpf.toolchain"
-      touch "$objDir/honk-ebpf" "$objDir/honk-ebpf.toolchain"
-    '';
+    env.HONK_EBPF_PREBUILT_DIR = "${finalAttrs.honk-ebpf}";
 
     postInstall = ''
       unit="$out/lib/systemd/system/honk-core.service"

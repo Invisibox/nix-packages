@@ -1,0 +1,26 @@
+--- a/crates/honk-outbound/src/proxy/shadowsocks/gro.rs
++++ b/crates/honk-outbound/src/proxy/shadowsocks/gro.rs
+@@ -8,13 +8,22 @@ use std::sync::{Once, OnceLock};
+ use std::task::Poll;
+ use tokio::net::UdpSocket;
+ 
+-#[derive(Default)]
+ pub(super) struct Receiver {
+     queue: OnceLock<Option<Mutex<Queue>>>,
+     full: AtomicBool,
+     tuned: Once,
+ }
+ 
++impl Default for Receiver {
++    fn default() -> Self {
++        Self {
++            queue: OnceLock::new(),
++            full: AtomicBool::new(false),
++            tuned: Once::new(),
++        }
++    }
++}
++
+ // Linux doubles SO_RCVBUF requests. Bound the effective target to 1/1024
+ // of RAM and 4 MiB. An unknown limit is not a reason to shrink a socket.
+ fn tune(socket: &UdpSocket) -> Option<()> {
