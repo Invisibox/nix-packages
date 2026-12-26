@@ -14,6 +14,9 @@
           multiPkgs = runtimePkgs:
             args.multiPkgs (runtimePkgs
               // {
+                gnustep-base = runtimePkgs.gnustep-base.overrideAttrs (old: {
+                  configureFlags = (old.configureFlags or []) ++ ["--enable-nxconstantstring"];
+                });
                 openldap = runtimePkgs.openldap.overrideAttrs (_: {doCheck = false;});
               });
         });

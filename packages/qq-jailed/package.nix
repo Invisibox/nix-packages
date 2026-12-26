@@ -1,11 +1,14 @@
 {
   callPackage,
   jail,
+  pkgs,
   qq,
 }:
 callPackage ../../lib/jailed-desktop/package.nix {
   inherit jail;
-  package = qq;
+  package = qq.overrideAttrs (old: {
+    buildInputs = (old.buildInputs or []) ++ [pkgs.nettle];
+  });
   pname = "qq-jailed";
   program = "qq";
 }
