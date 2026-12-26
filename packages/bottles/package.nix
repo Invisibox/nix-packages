@@ -7,6 +7,15 @@
   });
   gnustepBase = pkgs.gnustep-base.overrideAttrs (old: {
     configureFlags = (old.configureFlags or []) ++ ["--enable-nxconstantstring"];
+    patches =
+      (old.patches or [])
+      ++ [
+        # Clang rejects __block on Objective-C instance variables.
+        (pkgs.fetchurl {
+          url = "https://github.com/gnustep/libs-base/commit/4a61eee44f537e5f83f68d447c29a6e5b6e40fdc.patch";
+          hash = "sha256-5V4hxEth1YzVMYcV8vZa6FGin+6rIYP/lJVW/+UiknE=";
+        })
+      ];
   });
   bottlesPythonPackages = pkgs.python3Packages.override {
     overrides = _: prev: {
