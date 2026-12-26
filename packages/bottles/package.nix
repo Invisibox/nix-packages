@@ -5,7 +5,21 @@
   protonGePackage = pkgs.proton-ge-bin.overrideAttrs (_: {
     steamDisplayName = "Proton GE";
   });
+  gnustepBase = pkgs.gnustep-base.overrideAttrs (old: {
+    configureFlags = (old.configureFlags or []) ++ ["--enable-nxconstantstring"];
+  });
+  bottlesPythonPackages = pkgs.python3Packages.override {
+    overrides = _: prev: {
+      patool = prev.patool.override {
+        unar = pkgs.unar.override {gnustep-base = gnustepBase;};
+      };
+    };
+  };
+  bottlesUnwrapped = pkgs.bottles-unwrapped.override {
+    python3Packages = bottlesPythonPackages;
+  };
   bottlesPackage = bottles.override {
+    bottles-unwrapped = bottlesUnwrapped;
     removeWarningPopup = true;
     # Keep the OpenLDAP test workaround in both architectures of the FHS runtime.
     buildFHSEnv = args:
@@ -14,9 +28,6 @@
           multiPkgs = runtimePkgs:
             args.multiPkgs (runtimePkgs
               // {
-                gnustep-base = runtimePkgs.gnustep-base.overrideAttrs (old: {
-                  configureFlags = (old.configureFlags or []) ++ ["--enable-nxconstantstring"];
-                });
                 openldap = runtimePkgs.openldap.overrideAttrs (_: {doCheck = false;});
               });
         });
