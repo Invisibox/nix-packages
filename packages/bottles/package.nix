@@ -5,17 +5,19 @@
   protonGePackage = pkgs.proton-ge-bin.overrideAttrs (_: {
     steamDisplayName = "Proton GE";
   });
-  gnustepBase = pkgs.gnustep-base.overrideAttrs (old: {
+  gnustepBase = pkgs.gnustep-base.overrideAttrs (old: let
+    patches = old.patches or [];
+    clangFixUrl = "https://github.com/gnustep/libs-base/commit/4a61eee44f537e5f83f68d447c29a6e5b6e40fdc.patch";
+    hasClangFix = pkgs.lib.any (patch: (patch.url or null) == clangFixUrl) patches;
+  in {
     configureFlags = (old.configureFlags or []) ++ ["--enable-nxconstantstring"];
+    # Older nixpkgs needs this backport; newer nixpkgs already applies it.
     patches =
-      (old.patches or [])
-      ++ [
-        # Clang rejects __block on Objective-C instance variables.
-        (pkgs.fetchurl {
-          url = "https://github.com/gnustep/libs-base/commit/4a61eee44f537e5f83f68d447c29a6e5b6e40fdc.patch";
-          hash = "sha256-5V4hxEth1YzVMYcV8vZa6FGin+6rIYP/lJVW/+UiknE=";
-        })
-      ];
+      patches
+      ++ pkgs.lib.optional (!hasClangFix) (pkgs.fetchurl {
+        url = clangFixUrl;
+        hash = "sha256-5V4hxEth1YzVMYcV8vZa6FGin+6rIYP/lJVW/+UiknE=";
+      });
   });
   bottlesPythonPackages = pkgs.python3Packages.override {
     overrides = _: prev: {
