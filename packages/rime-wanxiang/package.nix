@@ -3,9 +3,9 @@
   pkgs,
 }: let
   pname = "rime-wanxiang";
-  version = "18.4.1";
+  version = "18.4.3";
   schemaAsset = "rime-wanxiang-flypy-fuzhu.zip";
-  schemaHash = "sha256-K268UOseWjW4H/hhwNryoeWVEWHa7QUVoWDzomKEQgY=";
+  schemaHash = "sha256-uKwk8rxtTKV5huQySQ3nLWRE5FsapuqL6mHjENbrS+E=";
   gramAsset = "wanxiang-lts-zh-hans.gram";
   gramHash = "sha256-9SQpnjQneIPzYGjsLNA2uskdFmVsOfZieckUCKoKdCs=";
   gram = pkgs.fetchurl {

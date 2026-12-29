@@ -3,15 +3,15 @@
   pkgs,
 }: let
   pname = "pilinara";
-  version = "2.2.1";
+  version = "2.2.2";
 in
   pkgs.stdenvNoCC.mkDerivation {
     inherit pname version;
 
     # Follow the AUR binary package layout; release tags and asset versions differ.
     src = pkgs.fetchurl {
-      url = "https://github.com/Starfallan/PiliNara/releases/download/2.2.1/PiliNara_linux_2.2.1%2B6286_amd64.tar.gz";
-      hash = "sha256-iiLg0tA1LOMKNHiSh18JeRRs/gPLNCYYNdhEtU7GTI4=";
+      url = "https://github.com/Starfallan/PiliNara/releases/download/2.2.2/PiliNara_linux_2.2.2%2B6344_amd64.tar.gz";
+      hash = "sha256-TWwqfFHOnsTzxlqmXMm0keo2vpMYs2UFxPE+t15toDw=";
     };
 
     sourceRoot = ".";
