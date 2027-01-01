@@ -3,7 +3,7 @@
   pkgs,
 }: let
   pname = "mydouyin";
-  version = "0.3.46";
+  version = "0.3.47";
 
   # MyGo loads these libraries through purego/dlopen.
   runtimeLibs = with pkgs; [
@@ -34,7 +34,7 @@ in
 
     src = pkgs.fetchurl {
       url = "https://github.com/margbug01/MyDouyin/releases/download/v${version}/mydouyin_${version}_amd64.deb";
-      hash = "sha256-n8OOKdiCIaUFKaiouHka14yFio5QHNv0yXaMx1VXwWk=";
+      hash = "sha256-APletRH7Uj2xSS/5fiqCG7KGn+G1NDVWMSJYTh/0lWk=";
     };
 
     nativeBuildInputs = with pkgs; [
