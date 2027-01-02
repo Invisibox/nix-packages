@@ -12,13 +12,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "doona-web";
-  version = "0.1.0-rc.10";
+  version = "0.1.0-rc.11";
 
   src = fetchFromGitHub {
     owner = "Zakkaus";
     repo = "doona";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-eZWwUCjBFUVgKNNFYPEsgIHav6oj6FQyM7xb9X/579s=";
+    hash = "sha256-Wcykv3FTbDhcJbrYT3HRZOcYSKCZuxT+j9vUwpnwECI=";
   };
 
   __structuredAttrs = true;
